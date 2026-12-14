@@ -1,0 +1,62 @@
+[
+  {
+    "id": "art_37_dupla_garantia",
+    "topico": "Garantia Locatícia / Vedação à Dupla Garantia",
+    "texto": "Artigo 37 da Lei nº 8.245/1991: Estabelece as modalidades válidas de garantia locatícia (caução, fiança, seguro de fiança locatícia e cessão fiduciária de quotas de fundo de investimento). O parágrafo único veda expressamente, sob pena de nulidade absoluta, a exigência de mais de uma modalidade de garantia em um mesmo contrato de locação."
+  },
+  {
+    "id": "art_22_obrigacoes_locador",
+    "topico": "Obras Estruturais, Vícios e Fundo de Reserva",
+    "texto": "Artigo 22 da Lei nº 8.245/1991: Define os deveres do locador, incluindo a responsabilidade exclusiva por vícios ou defeitos anteriores à locação, despesas extraordinárias de condomínio (obras de ampliação ou reforma estrutural, pintura de fachada, indenizações trabalhistas anteriores e constituição do Fundo de Reserva) e reparos essenciais à habitação."
+  },
+  {
+    "id": "art_23_obrigacoes_locatario",
+    "topico": "Despesas Ordinárias e Conservação do Imóvel",
+    "texto": "Artigo 23 da Lei nº 8.245/1991: Determina que o locatário deve pagar pontualmente o aluguel e encargos ordinários do condomínio (como manutenção preventiva, limpeza, consumo de água e luz das áreas comuns e salários dos empregados), além de zelar pelo imóvel e reparar danos decorrentes do uso inadequado."
+  },
+  {
+    "id": "art_4_multa_proporcional",
+    "topico": "Multa Rescisória e Proporcionalidade OBRIGATÓRIA",
+    "texto": "Artigo 4º da Lei nº 8.245/1991: Permite que o locatário devolva o imóvel antes do prazo estipulado mediante pagamento da multa contratual, a qual deve obrigatoriamente ser calculada de forma proporcional ao tempo restante para o término do contrato, sendo nula a cláusula que fixa multa de forma integral ou irredutível."
+  },
+  {
+    "id": "art_17_18_reajuste_moeda",
+    "topico": "Regras de Fixação e Reajuste do Aluguel",
+    "texto": "Artigos 17 e 18 da Lei nº 8.245/1991: Vedam a fixação do valor do aluguel em moeda estrangeira ou vinculado ao salário mínimo e à variação cambial. O reajuste deve ser anual e indexado a índice de preços oficial pactuado entre as partes (ex: IPCA, IGP-M)."
+  },
+  {
+    "id": "art_35_36_benfeitorias",
+    "topico": "Direito de Retenção e Indenização por Benfeitorias",
+    "texto": "Artigos 35 e 36 da Lei nº 8.245/1991: Salvo disposição contratual em contrário, as benfeitorias necessárias introduzidas pelo locatário, ainda que não autorizadas, bem como as úteis autorizadas, são indenizáveis e dão direito de retenção do imóvel."
+  },
+  {
+    "id": "cc_art_412_413_multa_penal",
+    "topico": "Limites da Cláusula Penal e Redução Judicial",
+    "texto": "Artigos 412 e 413 do Código Civil: O valor da cominação imposta na cláusula penal não pode exceder o da obrigação principal. Ademais, o juiz deverá reduzir equitativamente a penalidade se a obrigação principal tiver sido cumprida em parte ou se o montante for manifestamente excessivo."
+  },
+  {
+    "id": "cc_art_421_422_boa_fe",
+    "topico": "Função Social do Contrato e Boa-Fé Objetiva",
+    "texto": "Artigos 421 e 422 do Código Civil: A liberdade contratual será exercida nos limites da função social do contrato. Os contratantes são obrigados a guardar, assim na conclusão do contrato, como em sua execução, os princípios de probidade e boa-fé."
+  },
+  {
+    "id": "cc_art_566_568_locacao_geral",
+    "topico": "Garantia de Uso Pacífico e Vícios Ocultos",
+    "texto": "Artigos 566 a 568 do Código Civil: O locador é obrigado a entregar ao locatário a coisa alugada em estado de servir ao uso a que se destina e a garantir-lhe, durante o tempo do contrato, o uso pacífico da coisa, respondendo por seus vícios ou defeitos ocultos."
+  },
+  {
+    "id": "stj_sumula_aplicacao_cdc",
+    "topico": "Inaplicabilidade do CDC na Relação Locatícia Direta",
+    "texto": "Jurisprudência Consolidada do STJ (Tema do CDC na Locação): O Código de Defesa do Consumidor (Lei 8.078/90) não se aplica aos contratos de locação residencial diretos regulados pela Lei 8.245/91, pois as relações locatícias possuem legislação própria. O CDC aplica-se, contudo, à relação entre o proprietário/inquilino e a imobiliária (prestação de serviços de intermediação)."
+  },
+  {
+    "id": "cf_art_6_direito_moradia",
+    "topico": "Direito Fundamental à Moradia",
+    "texto": "Artigo 6º da Constituição Federal de 1988: São direitos sociais a educação, a saúde, a alimentação, o trabalho, a moradia, o transporte, o lazer, a segurança, a previdência social, a proteção à maternidade e à infância."
+  },
+  {
+    "id": "stf_tema_1098_fiador_penhora",
+    "topico": "Penhorabilidade do Bem de Família do Fiador",
+    "texto": "Jurisprudência do STF (Tema 1098 / Súmula 549 do STJ): É constitucional a penhora de bem de família pertencente a fiador de contrato de locação, seja ela residencial ou comercial, nos termos do art. 3º, VII, da Lei 8.009/1990."
+  }
+]

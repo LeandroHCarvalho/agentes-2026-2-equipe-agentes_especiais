@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "contract-analyzer"
+version = "0.1.0"
+description = "Análise inteligente de contratos de locação residencial"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "openai>=1.0.0",
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.0.0",
+    "tenacity>=8.2.0",
+    "pdfplumber>=0.10.0",
+    "scikit-learn>=1.3.0",
+    "numpy>=1.24.0",
+    "reportlab>=4.0.0",
+    "fastapi>=0.100.0",
+    "uvicorn>=0.20.0",
+    "python-multipart>=0.0.6"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "httpx>=0.24.0",  # Recomendado para TestClient do FastAPI
+]
+
+# Configura o pytest para reconhecer a raiz do projeto como caminho de imports
+[tool.pytest.ini_options]
+pythonpath = [
+  "."
+]

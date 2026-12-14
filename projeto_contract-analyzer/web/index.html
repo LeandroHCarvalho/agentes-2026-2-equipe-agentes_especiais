@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contract Analyzer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Analisador de Contratos</h1>
+      <p>Faça upload do contrato em PDF para auditoria automática de cláusulas.</p>
+    </header>
+
+    <main>
+      <section class="upload-section">
+        <form id="upload-form">
+          <input type="file" id="pdf-input" accept="application/pdf" required />
+          <button type="submit" id="submit-btn">Analisar Contrato</button>
+        </form>
+      </section>
+
+      <section id="loading" class="hidden">
+        <div class="spinner"></div>
+        <p>Analisando cláusulas e verificando conformidade legal...</p>
+      </section>
+
+      <section id="result-section" class="hidden">
+        <!-- Containers de renderização dinâmica -->
+        <div id="telemetria-container"></div>
+        <div id="resumo-container"></div>
+        <div id="dados-extraidos-container"></div>
+        <div id="auditorias-container"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
