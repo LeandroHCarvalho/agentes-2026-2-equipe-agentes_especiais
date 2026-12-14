@@ -1,0 +1,39 @@
+# ==========================================
+# Variáveis de Ambiente e Segredos (CRÍTICO)
+# ==========================================
+.env
+.env.local
+*.pem
+
+# ==========================================
+# Ambiente Virtual
+# ==========================================
+.venv/
+venv/
+ENV/
+env/
+
+# ==========================================
+# Cache e Arquivos Temporários do Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# ==========================================
+# Configurações do VS Code e Sistema
+# ==========================================
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# PDF de Teste / Output de Fixtures (Opcional)
+# ==========================================
+# Caso não queira subir o PDF gerado localmente nos testes:
+# tests/fixtures/*.pdf
