@@ -1,0 +1,285 @@
+# Contract Analyzer — Documentação do Projeto
+
+## 1. Objetivo
+
+O **Contract Analyzer** é um backend de apoio à análise de contratos de locação residencial. Ele recebe um PDF, extrai texto e informações selecionadas, busca fundamentos em uma base local e usa um modelo de linguagem para produzir uma avaliação estruturada.
+
+Os temas avaliados pelo pipeline são reajuste do aluguel, garantias locatícias, obras e fundo de reserva, reformas e benfeitorias, multa rescisória e prazo contratual. A análise não cobre necessariamente todas as cláusulas do contrato e não substitui orientação de um profissional do Direito.
+
+## 2. Tecnologias
+
+- **Python**: linguagem do backend.
+- **FastAPI**: API HTTP.
+- **Pydantic**: validação e estruturação de dados.
+- **pdfplumber**: extração de texto de PDFs.
+- **scikit-learn / TF-IDF**: busca de fundamentos por semelhança textual.
+- **Groq com API compatível com OpenAI**: integração com modelos de linguagem.
+- **Tenacity**: repetição de tentativas em chamadas ao modelo.
+- **pytest**: testes automatizados.
+- **Docker Compose**: execução opcional em contêiner.
+
+## 3. Estrutura
+
+```text
+backend/
+├── app/
+│   ├── api/main.py                       # Endpoints HTTP
+│   ├── application/analyze_contract.py   # Coordenação do fluxo de análise
+│   ├── domain/
+│   │   ├── models.py                     # Modelos do contrato e do resultado
+│   │   └── legal_guardrail_models.py     # Modelos de dados do guardrail
+│   └── infrastructure/
+│       ├── documents/pdf_service.py      # Leitura de PDFs
+│       ├── llm/
+│       │   ├── llm_client.py             # Comunicação com o modelo
+│       │   └── resilient_client.py       # Fallback, tentativas e métricas
+│       └── retrieval/
+│           ├── legal_guardrail.py        # Avaliação de cobertura jurídica
+│           └── legal_retrieval.py        # Busca e persistência da base
+├── dados/exemplo/base_legal_locacao.json # Fundamentos jurídicos locais
+├── tests/                                # Testes automatizados
+├── pyproject.toml
+└── requirements.txt
+```
+
+### Responsabilidades
+
+| Camada | O que faz |
+|---|---|
+| `api` | Recebe requisições, valida arquivos e devolve respostas |
+| `application` | Coordena as etapas da análise |
+| `domain` | Define o formato dos dados |
+| `infrastructure` | Integra PDF, LLM, busca e persistência |
+| `dados` | Armazena fundamentos jurídicos locais |
+| `tests` | Verifica comportamentos do sistema |
+
+## 4. Requisitos
+
+- Python 3.11 ou superior;
+- Chave de API válida para o provedor de modelo configurado;
+- Acesso à internet para chamadas ao modelo;
+- Docker e Docker Compose, caso se opte pela execução em contêiner.
+
+## 5. Configuração local
+
+Na raiz do repositório, copie o exemplo de variáveis de ambiente:
+
+```bash
+cp .env.example .env
+```
+
+Preencha o `.env` com suas próprias configurações:
+
+| Variável | Finalidade | Valor de exemplo |
+|---|---|---|
+| `GROQ_API_KEY` | Chave de acesso ao serviço | Preencher localmente |
+| `LLM_MODEL` | Modelo principal | `openai/gpt-oss-120b` |
+| `LLM_BASE_URL` | Endereço compatível com a API OpenAI | `https://api.groq.com/openai/v1` |
+| `LLM_FALLBACK_MODELS` | Modelos alternativos separados por vírgula | Código usa `openai/gpt-oss-20b` como padrão |
+
+**Não inclua chaves reais no controle de versão nem as compartilhe.**
+
+### Criar ambiente virtual e instalar dependências
+
+Execute a partir da pasta `backend`:
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+No PowerShell do Windows, ative o ambiente assim:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+O `pyproject.toml` define também um grupo opcional de desenvolvimento (inclui `pytest` e `httpx`):
+
+```bash
+python -m pip install -e ".[dev]"
+```
+
+## 6. Executar a API
+
+Com o ambiente virtual ativado e estando na pasta `backend`:
+
+```bash
+uvicorn app.api.main:app --reload
+```
+
+Endereços padrão:
+
+- Health check: `http://127.0.0.1:8000/`
+- Documentação interativa: `http://127.0.0.1:8000/docs`
+- Análise: `http://127.0.0.1:8000/analisar-contrato`
+
+O health check confirma que a API está respondendo; não testa por si só a validade da chave nem a disponibilidade do provedor de LLM.
+
+## 7. Executar com Docker Compose
+
+Na raiz do repositório, após criar e configurar `.env`:
+
+```bash
+docker compose up --build -d
+```
+
+Ver logs:
+
+```bash
+docker compose logs -f api
+```
+
+Parar:
+
+```bash
+docker compose down
+```
+
+A configuração publica a porta `8000` e monta os diretórios locais `backend/app` e `backend/dados` no contêiner.
+
+## 8. Enviar um contrato para análise
+
+### Pela API
+
+O endpoint recebe um formulário multipart com o campo `file`:
+
+```bash
+curl -X POST \
+  -F "file=@/caminho/para/contrato.pdf;type=application/pdf" \
+  http://127.0.0.1:8000/analisar-contrato
+```
+
+A API confere a extensão `.pdf`, o MIME type e o limite de 20 MB.
+
+### Pelo terminal
+
+A partir da pasta `backend`, o comando abaixo usa o PDF de exemplo:
+
+```bash
+python -m app
+```
+
+Também é possível fornecer um caminho:
+
+```bash
+python -m app /caminho/para/contrato.pdf
+```
+
+## 9. Fluxo da análise
+
+1. A API valida o PDF, grava-o temporariamente e chama o pipeline.
+2. `ler_pdf` extrai o texto das páginas.
+3. `extrair_dados` pede à LLM para preencher os campos de `DadosContrato`.
+4. O pipeline prepara consultas para seis temas jurídicos.
+5. `LegalRetrievalService` procura os fundamentos mais semelhantes na base local.
+6. Se o score de busca ficar abaixo de `0.15`, o guardrail pode ser acionado.
+7. `auditar_ponto` avalia cada tema com o contexto disponível.
+8. `calcular_resumo_auditoria` calcula as contagens e a média das notas.
+9. A API devolve o resultado e remove o arquivo temporário.
+
+## 10. Formato do resultado
+
+A resposta JSON contém:
+
+### `resumo`
+
+Número de temas avaliados, quantidade conforme e não conforme e `score_confiabilidade`.
+
+O score é a média das notas convertida em percentual. Apesar do nome do campo, não é uma probabilidade calibrada de acerto nem uma garantia de correção.
+
+### `dados_extraidos`
+
+Informações reconhecidas no contrato, como partes, valores, prazo, garantias e cláusulas selecionadas.
+
+### `auditorias`
+
+Lista de avaliações por tema, com status, nota, justificativa e fundamento legal informado.
+
+A resposta também pode incluir os headers `X-LLM-Model-Used`, `X-LLM-Total-Tokens` e `X-Endpoint-Latency-Ms`.
+
+## 11. Base legal e recuperação
+
+A base padrão fica em `backend/dados/exemplo/base_legal_locacao.json`. Seus itens contêm identificador, tópico e texto, e podem conter fonte normativa.
+
+O serviço TF-IDF compara as palavras da consulta com as palavras dos fundamentos e ordena os resultados por semelhança. É uma busca lexical: não compreende o significado jurídico como uma pessoa e pode deixar passar textos equivalentes escritos com vocabulário diferente.
+
+Quando uma alteração é aplicada, o serviço grava primeiro um arquivo temporário, substitui o JSON e reconstrói o índice de busca. A base local não mantém histórico completo de versões ou aprovações.
+
+## 12. Guardrail
+
+O guardrail verifica a cobertura da base quando o melhor score TF-IDF é **menor que `0.15`** e `habilitar_guardrail_baixo_score` está ligado. Se a busca não retornar evidência, o score considerado é zero.
+
+Ele envia à LLM o tópico, o trecho ou situação do contrato e até três fundamentos encontrados. A resposta pode recomendar:
+
+- `MANTER`: não alterar a base;
+- `COMPLEMENTAR`: propor um novo fundamento;
+- `ATUALIZAR`: propor alteração de um fundamento existente.
+
+O código filtra propostas com confiança abaixo do limite (padrão `0.85`) e propostas sem identificador, tópico ou texto. Se nenhuma proposta passar, a decisão volta para `MANTER`.
+
+No pipeline, `aplicar_guardrail_automaticamente=False` por padrão. Assim, a proposta válida pode ser adicionada como contexto para aquela auditoria, sem gravar automaticamente na base. Se essa configuração for ligada, os itens aprovados podem ser persistidos e o índice é reconstruído.
+
+O score TF-IDF mede semelhança textual. A confiança declarada pela LLM não verifica a fonte de forma independente. Portanto, o guardrail reduz algumas situações de baixa cobertura, mas não garante a correção jurídica.
+
+## 13. Modelo de linguagem e resiliência
+
+`LLMClient` usa as configurações de ambiente e solicita respostas estruturadas nos modelos Pydantic.
+
+O cliente resiliente:
+
+- tenta primeiro o modelo principal;
+- pode tentar modelos alternativos para falhas consideradas recuperáveis;
+- registra modelo, tentativas, latência, tokens e erros;
+- repassa o erro se as tentativas se esgotarem ou não houver fallback aplicável.
+
+As chamadas dependem de uma chave válida e de conectividade com o provedor configurado.
+
+## 14. Testes
+
+Execute a partir da pasta `backend`, com o ambiente virtual ativado:
+
+```bash
+python -m pytest
+```
+
+Para testar principalmente a busca e o guardrail:
+
+```bash
+python -m pytest tests/test_legal_guardrail.py tests/test_legal_retrieval.py
+```
+
+A suíte cobre modelos de dados, API, leitura de PDF, recuperação, decisões do guardrail, filtro de confiança, persistência, reindexação e fallback. Os testes da integração com LLM usam mocks, evitando chamadas reais ao serviço externo.
+
+## 15. Observabilidade
+
+O pipeline acompanha duração, tokens, modelos usados e quantidade de chamadas à LLM. Esses dados são registrados e alguns são devolvidos nos headers HTTP. Servem para acompanhar execução e consumo, mas não formam um histórico jurídico completo das decisões.
+
+## 16. Limitações e cuidados
+
+- A análise cobre apenas os temas configurados no pipeline.
+- O leitor extrai texto existente; o projeto não configura OCR para PDFs digitalizados como imagem.
+- TF-IDF depende de semelhança de vocabulário.
+- A base local precisa de curadoria e atualização adequadas.
+- A LLM pode extrair dados ou avaliar cláusulas de forma incorreta.
+- A confiança do guardrail não é uma verificação independente de fonte oficial.
+- A aplicação automática de alterações está desligada no fluxo normal.
+- O CORS está configurado para aceitar todas as origens; antes de uma implantação pública, restrinja-o conforme o ambiente.
+- O resultado deve ser tratado como apoio, não como parecer jurídico.
+
+## 17. Arquivos de referência
+
+- API: [main.py](../app/api/main.py)
+- Pipeline: [analyze_contract.py](../app/application/analyze_contract.py)
+- Modelos da análise: [models.py](../app/domain/models.py)
+- Modelos do guardrail: [legal_guardrail_models.py](../app/domain/legal_guardrail_models.py)
+- Leitura de PDF: [pdf_service.py](../app/infrastructure/documents/pdf_service.py)
+- Cliente LLM: [llm_client.py](../app/infrastructure/llm/llm_client.py)
+- Fallback e métricas: [resilient_client.py](../app/infrastructure/llm/resilient_client.py)
+- Guardrail: [legal_guardrail.py](../app/infrastructure/retrieval/legal_guardrail.py)
+- Busca jurídica: [legal_retrieval.py](../app/infrastructure/retrieval/legal_retrieval.py)
+- Configuração Python: [pyproject.toml](../pyproject.toml)
+- Variáveis de exemplo: [`.env.example`](../../.env.example)
